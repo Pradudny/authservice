@@ -10,8 +10,11 @@ import org.springframework.stereotype.Service;
 
 import com.company.authservice.entity.AuthorizationRules;
 import com.company.authservice.entity.ModuleFeature;
+import com.company.authservice.entity.Team;
+import com.company.authservice.entity.User;
 import com.company.authservice.repository.AuthorizationRulesRepo;
 import com.company.authservice.repository.ModuleFeatureRepository;
+import com.company.authservice.repository.UserRepository;
 import com.company.authservice.service.AuthorizationRulesService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +28,9 @@ public class AuthorizationRulesImpl implements AuthorizationRulesService {
 
     @Autowired
     private ModuleFeatureRepository moduleFeatureRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Value("#{'${authservice.authorization.exceptionapis}'.split(',')}")
     private List<String> exceptionUrls;
@@ -41,6 +47,14 @@ public class AuthorizationRulesImpl implements AuthorizationRulesService {
             // System.out.println("resource after normalization: " + nResponse);
             if (exceptionUrls.contains(resource)) {
                 log.info("Skipping authorization for exception url: {}", resource);
+                return email;
+            }
+
+            User user = userRepository.findByEmail(email); // Check if user exists, if not throw exception
+
+            List<Team> team = user.getTeams(); // Get user's team
+            if (team != null && team.stream().anyMatch(t -> "Super Admin".equalsIgnoreCase(t.getTName()))) {
+                log.info("User {} belongs to Super Admin team and is authorized without further checks", email);
                 return email;
             }
 

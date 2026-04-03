@@ -34,5 +34,5 @@ public class AuthorizationRules {
     private ModuleFeature moduleFeaturesId;
 
     @Column
-    private boolean active;
+    private Boolean active;
 }
